@@ -1,0 +1,90 @@
+@model VetClinic.Web.DTOs.VeterinarianCreateDto
+@{
+    ViewData["Title"] = "Yeni Veteriner Hekim";
+    var services = ViewBag.Services as List<VetClinic.Web.Models.Service> ?? new();
+}
+
+<div class="container mt-4">
+    <h2>Yeni Veteriner Hekim Ekle</h2>
+    <div class="card shadow-sm mt-3" style="max-width: 700px;">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="FullName" class="form-label">Ad Soyad</label>
+                        <input asp-for="FullName" class="form-control" placeholder="Örn: Vet. Hek. Ali Veli" />
+                        <span asp-validation-for="FullName" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Specialty" class="form-label">Uzmanlık Alanı</label>
+                        <input asp-for="Specialty" class="form-control" placeholder="Örn: Cerrahi / İç Hastalıkları" />
+                        <span asp-validation-for="Specialty" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Email" class="form-label">Giriş E-postası</label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Password" class="form-label">Giriş Şifresi</label>
+                        <input asp-for="Password" type="password" class="form-control" />
+                        <span asp-validation-for="Password" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Bio" class="form-label">Kısa Özgeçmiş / Biyografi</label>
+                    <textarea asp-for="Bio" class="form-control" rows="2"></textarea>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Verebildiği Hizmetler</label>
+                    <div class="row">
+                        @foreach (var service in services)
+                        {
+                            <div class="col-md-6">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="SelectedServiceIds" value="@service.Id" id="srv_@service.Id" />
+                                    <label class="form-check-label" for="srv_@service.Id">@service.Name (@service.Price ₺)</label>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">Çalışma Günleri</label>
+                    <div class="d-flex flex-wrap gap-3">
+                        @foreach (DayOfWeek day in Enum.GetValues(typeof(DayOfWeek)))
+                        {
+                            var isChecked = Model.SelectedDays.Contains(day) ? "checked" : "";
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="SelectedDays" value="@day" id="day_@day" @isChecked />
+                                <label class="form-check-label" for="day_@day">@day</label>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="StartTime" class="form-label">Mesai Başlangıç</label>
+                        <input asp-for="StartTime" type="time" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="EndTime" class="form-label">Mesai Bitiş</label>
+                        <input asp-for="EndTime" type="time" class="form-control" />
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-success">Hekimi Kaydet</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+    </div>
+</div>
