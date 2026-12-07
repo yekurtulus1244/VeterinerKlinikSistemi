@@ -1,0 +1,62 @@
+@model IEnumerable<VetClinic.Web.Models.Pet>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>@(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Kayıtlı Evcil Hayvanlar" : "Evcil Hayvanlarım")</h2>
+        <a asp-action="Create" class="btn btn-success">+ Yeni Dost Ekle</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Henüz kayıtlı bir evcil hayvan bulunmuyor. Sağ üstten yeni ekleyebilirsiniz.</div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var pet in Model)
+            {
+                <div class="col-md-4 mb-3">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <h5 class="card-title fw-bold mb-1">@pet.Name</h5>
+                                <span class="badge bg-primary">@pet.Species</span>
+                            </div>
+                            <p class="text-muted small mb-2">@(string.IsNullOrEmpty(pet.Breed) ? "Irk belirtilmemiş" : pet.Breed)</p>
+                            <ul class="list-unstyled small mb-3">
+                                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                                {
+                                    <li><strong>Sahibi:</strong> @pet.Owner?.FullName</li>
+                                }
+                                <li><strong>Doğum Tarihi:</strong> @(pet.BirthDate != default ? pet.BirthDate.ToString("dd.MM.yyyy") : "-")</li>
+                                <li><strong>Kilo:</strong> @(pet.Weight > 0 ? $"{pet.Weight} kg" : "-")</li>
+                                <li><strong>Aşı Kaydı:</strong> @pet.Vaccinations.Count adet</li>
+                            </ul>
+                        </div>
+                        <div class="card-footer bg-white border-top-0 d-flex justify-content-between">
+                            <a asp-action="Details" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-primary">Aşı & Detay</a>
+                            <div>
+                                <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                                <form asp-action="Delete" asp-route-id="@pet.Id" method="post" class="d-inline" onsubmit="return confirm('@pet.Name kaydını silmek istediğinize emin misiniz?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

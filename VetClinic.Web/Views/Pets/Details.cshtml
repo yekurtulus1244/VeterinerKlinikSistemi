@@ -1,0 +1,74 @@
+@model VetClinic.Web.Models.Pet
+@{
+    ViewData["Title"] = $"{Model.Name} - Detay ve Aşı Takvimi";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="mb-0">@Model.Name <span class="badge bg-primary fs-6">@Model.Species</span></h2>
+            <small class="text-muted">Irk: @(string.IsNullOrEmpty(Model.Breed) ? "-" : Model.Breed) | Kilo: @(Model.Weight > 0 ? $"{Model.Weight} kg" : "-") | Sahibi: @Model.Owner?.FullName</small>
+        </div>
+        <a asp-action="Index" class="btn btn-outline-secondary">← Listeye Dön</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+
+    <div class="card shadow-sm mt-3">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Aşı Geçmişi ve Takvimi</h5>
+            <a asp-controller="Vaccinations" asp-action="Create" asp-route-petId="@Model.Id" class="btn btn-sm btn-success">+ Yeni Aşı Kaydı</a>
+        </div>
+        <div class="card-body">
+            @if (!Model.Vaccinations.Any())
+            {
+                <p class="text-muted mb-0">Henüz kayıtlı bir aşı bulunmuyor.</p>
+            }
+            else
+            {
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Aşı Adı</th>
+                            <th>Uygulama Tarihi</th>
+                            <th>Sonraki Doz Tarihi</th>
+                            <th>Notlar</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var vac in Model.Vaccinations.OrderByDescending(v => v.DateAdministered))
+                        {
+                            var isUpcoming = vac.NextDueDate.HasValue && vac.NextDueDate.Value <= DateTime.Today.AddDays(30);
+                            <tr>
+                                <td class="fw-bold">@vac.VaccineName</td>
+                                <td>@vac.DateAdministered.ToString("dd.MM.yyyy")</td>
+                                <td>
+                                    @if (vac.NextDueDate.HasValue)
+                                    {
+                                        <span class="badge @(isUpcoming ? "bg-warning text-dark" : "bg-success")">
+                                            @vac.NextDueDate.Value.ToString("dd.MM.yyyy")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span>-</span>
+                                    }
+                                </td>
+                                <td>@vac.Notes</td>
+                                <td class="text-end">
+                                    <form asp-controller="Vaccinations" asp-action="Delete" asp-route-id="@vac.Id" method="post" class="d-inline" onsubmit="return confirm('Aşı kaydını silmek istediğinize emin misiniz?');">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
+</div>

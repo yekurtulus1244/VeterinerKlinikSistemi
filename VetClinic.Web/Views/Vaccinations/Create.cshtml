@@ -1,0 +1,40 @@
+@model VetClinic.Web.Models.Vaccination
+@{
+    ViewData["Title"] = "Yeni Aşı Kaydı";
+}
+
+<div class="container mt-4">
+    <h2>@ViewBag.PetName İçin Yeni Aşı Kaydı</h2>
+    <div class="card shadow-sm mt-3" style="max-width: 600px;">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <input type="hidden" asp-for="PetId" />
+                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="VaccineName" class="form-label">Aşı Adı</label>
+                    <input asp-for="VaccineName" class="form-control" placeholder="Örn: Kuduz Aşısı, Karma Aşı" />
+                    <span asp-validation-for="VaccineName" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="DateAdministered" class="form-label">Uygulama Tarihi</label>
+                        <input asp-for="DateAdministered" type="date" class="form-control" />
+                        <span asp-validation-for="DateAdministered" class="text-danger"></span>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="NextDueDate" class="form-label">Sonraki Aşı Tarihi (Hatırlatma)</label>
+                        <input asp-for="NextDueDate" type="date" class="form-control" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label asp-for="Notes" class="form-label">Hekim / Bakım Notları</label>
+                    <textarea asp-for="Notes" class="form-control" rows="2" placeholder="Aşı sonrası durum veya hatırlatma notu"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">Kaydet</button>
+                <a asp-controller="Pets" asp-action="Details" asp-route-id="@Model.PetId" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+    </div>
+</div>

@@ -50,6 +50,24 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
+// Yeni kayıt olan kullanıcılara otomatik "Musteri" rolü ata
+app.Use(async (context, next) =>
+{
+    if (context.User.Identity?.IsAuthenticated == true &&
+        !context.User.IsInRole("Admin") &&
+        !context.User.IsInRole("Veteriner") &&
+        !context.User.IsInRole("Musteri"))
+    {
+        var userManager = context.RequestServices.GetRequiredService<UserManager<ApplicationUser>>();
+        var user = await userManager.GetUserAsync(context.User);
+        if (user != null)
+        {
+            await userManager.AddToRoleAsync(user, "Musteri");
+        }
+    }
+    await next();
+});
+
 app.MapStaticAssets();
 
 app.MapControllerRoute(

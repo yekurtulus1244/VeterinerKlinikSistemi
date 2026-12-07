@@ -1,0 +1,48 @@
+@model VetClinic.Web.Models.Pet
+@{
+    ViewData["Title"] = "Evcil Hayvan Düzenle";
+}
+
+<div class="container mt-4">
+    <h2>Evcil Hayvan Bilgilerini Düzenle</h2>
+    <div class="card shadow-sm mt-3" style="max-width: 600px;">
+        <div class="card-body">
+            <form asp-action="Edit" method="post">
+                <input type="hidden" asp-for="Id" />
+                <div class="mb-3">
+                    <label asp-for="Name" class="form-label">Adı</label>
+                    <input asp-for="Name" class="form-control" />
+                    <span asp-validation-for="Name" class="text-danger"></span>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Species" class="form-label">Türü</label>
+                        <select asp-for="Species" class="form-select">
+                            <option value="Kedi">Kedi</option>
+                            <option value="Köpek">Köpek</option>
+                            <option value="Kuş">Kuş</option>
+                            <option value="Tavşan">Tavşan</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Breed" class="form-label">Irkı</label>
+                        <input asp-for="Breed" class="form-control" />
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="BirthDate" class="form-label">Doğum Tarihi</label>
+                        <input asp-for="BirthDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label asp-for="Weight" class="form-label">Kilo (kg)</label>
+                        <input asp-for="Weight" type="number" step="0.1" class="form-control" />
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success">Güncelle</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+    </div>
+</div>
