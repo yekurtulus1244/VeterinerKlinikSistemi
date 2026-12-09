@@ -1,0 +1,82 @@
+@using VetClinic.Web.Models
+@model IEnumerable<Appointment>
+@{
+    ViewData["Title"] = "Randevularım";
+}
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2>@(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Tüm Randevular" : "Randevularım")</h2>
+        <a asp-action="Create" class="btn btn-success">+ Yeni Randevu Al</a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success">@TempData["Success"]</div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger">@TempData["Error"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Henüz kayıtlı bir randevu bulunmuyor. Sağ üstten yeni randevu oluşturabilirsiniz.</div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Tarih & Saat</th>
+                            <th>Evcil Hayvan</th>
+                            @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                            {
+                                <th>Sahibi</th>
+                            }
+                            <th>Hizmet</th>
+                            <th>Ücret</th>
+                            <th>Veteriner Hekim</th>
+                            <th>Durum</th>
+                            <th class="text-end">İşlem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var (badgeClass, statusText) = item.Status switch
+                            {
+                                AppointmentStatus.Onaylandi => ("bg-success", "Onaylandı"),
+                                AppointmentStatus.Tamamlandi => ("bg-primary", "Tamamlandı"),
+                                AppointmentStatus.Reddedildi => ("bg-danger", "İptal / Reddedildi"),
+                                _ => ("bg-warning text-dark", "Onay Bekliyor")
+                            };
+                            <tr>
+                                <td class="fw-semibold">@item.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>@item.Pet?.Name <small class="text-muted">(@item.Pet?.Species)</small></td>
+                                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                                {
+                                    <td>@item.Pet?.Owner?.FullName</td>
+                                }
+                                <td>@item.Service?.Name <small class="text-muted">(@item.DurationMinutes dk)</small></td>
+                                <td>@item.Price.ToString("C0")</td>
+                                <td>Dr. @item.Veterinarian?.User?.FullName</td>
+                                <td><span class="badge @badgeClass">@statusText</span></td>
+                                <td class="text-end">
+                                    @if (item.Status == AppointmentStatus.Bekliyor || item.Status == AppointmentStatus.Onaylandi)
+                                    {
+                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

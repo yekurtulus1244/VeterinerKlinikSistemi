@@ -1,0 +1,50 @@
+@model VetClinic.Web.Models.Appointment
+@{
+    ViewData["Title"] = "Yeni Randevu Al";
+}
+
+<div class="container mt-4">
+    <h2>Yeni Randevu Al</h2>
+    <div class="card shadow-sm mt-3" style="max-width: 650px;">
+        <div class="card-body">
+            <form asp-action="Create" method="post">
+                <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="PetId" class="form-label fw-semibold">Evcil Hayvan Seçiniz</label>
+                    <select asp-for="PetId" asp-items="ViewBag.Pets" class="form-select"></select>
+                    <span asp-validation-for="PetId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ServiceId" class="form-label fw-semibold">Alınacak Hizmet</label>
+                    <select asp-for="ServiceId" asp-items="ViewBag.Services" class="form-select"></select>
+                    <span asp-validation-for="ServiceId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="VeterinarianId" class="form-label fw-semibold">Veteriner Hekim</label>
+                    <select asp-for="VeterinarianId" asp-items="ViewBag.Veterinarians" class="form-select"></select>
+                    <span asp-validation-for="VeterinarianId" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="AppointmentDate" class="form-label fw-semibold">Randevu Tarih ve Saati</label>
+                    <input asp-for="AppointmentDate" type="datetime-local" class="form-control"
+                           value="@Model.AppointmentDate.ToString("yyyy-MM-ddTHH:mm")" />
+                    <small class="text-muted">Klinik çalışma saatleri: Hafta içi / Cumartesi 09:00 - 18:00</small>
+                    <br />
+                    <span asp-validation-for="AppointmentDate" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ExaminationNotes" class="form-label fw-semibold">Şikayet / Ön Not (İsteğe Bağlı)</label>
+                    <textarea asp-for="ExaminationNotes" class="form-control" rows="2" placeholder="Örn: Genel kontrol veya halsizlik şikayeti"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success">Randevuyu Oluştur</button>
+                <a asp-action="Index" class="btn btn-secondary">İptal</a>
+            </form>
+        </div>
+    </div>
+</div>
