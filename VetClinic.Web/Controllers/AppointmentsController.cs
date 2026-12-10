@@ -20,8 +20,8 @@ public class AppointmentsController : Controller
         _userManager = userManager;
     }
 
-    // Randevuları Listele
-    public async Task<IActionResult> Index()
+    // Randevuları Listele + Durum Filtresi
+    public async Task<IActionResult> Index(AppointmentStatus? status)
     {
         var userId = _userManager.GetUserId(User);
 
@@ -38,6 +38,13 @@ public class AppointmentsController : Controller
         {
             query = query.Where(a => a.Pet != null && a.Pet.OwnerId == userId);
         }
+
+        if (status.HasValue)
+        {
+            query = query.Where(a => a.Status == status.Value);
+        }
+
+        ViewBag.SelectedStatus = status;
 
         var appointments = await query
             .OrderByDescending(a => a.AppointmentDate)
@@ -104,7 +111,6 @@ public class AppointmentsController : Controller
         }
         else if (service != null)
         {
-            // Hizmet yetkinlik kontrolü
             if (vet.VeterinarianServices.Any() && !vet.VeterinarianServices.Any(vs => vs.ServiceId == service.Id))
             {
                 ModelState.AddModelError(nameof(Appointment.VeterinarianId),
@@ -114,7 +120,6 @@ public class AppointmentsController : Controller
             var startTime = appointment.AppointmentDate.TimeOfDay;
             var endTime = startTime.Add(TimeSpan.FromMinutes(service.DurationMinutes));
 
-            // Hekimin tanımlı çalışma gün ve saatleri varsa onu kontrol et, yoksa genel 09:00 - 18:00 kontrolü yap
             if (vet.Availabilities.Any())
             {
                 var dayAvailability = vet.Availabilities
@@ -181,6 +186,65 @@ public class AppointmentsController : Controller
         return View(appointment);
     }
 
+    // Veteriner Hekim / Admin: Randevu Onayla
+    [Authorize(Roles = "Admin,Veteriner")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Approve(int id)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Veterinarian)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (appointment == null) return NotFound();
+
+        if (!await CanManageAppointmentAsync(appointment)) return Forbid();
+
+        appointment.Status = AppointmentStatus.Onaylandi;
+        await _context.SaveChangesAsync();
+        TempData["Success"] = "Randevu onaylandı.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    // Veteriner Hekim / Admin: Muayene Tamamla ve Not Ekle (GET)
+    [Authorize(Roles = "Admin,Veteriner")]
+    public async Task<IActionResult> Examine(int id)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Pet).ThenInclude(p => p!.Owner)
+            .Include(a => a.Service)
+            .Include(a => a.Veterinarian).ThenInclude(v => v!.User)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (appointment == null) return NotFound();
+
+        if (!await CanManageAppointmentAsync(appointment)) return Forbid();
+
+        return View(appointment);
+    }
+
+    // Veteriner Hekim / Admin: Muayene Tamamla ve Not Ekle (POST)
+    [Authorize(Roles = "Admin,Veteriner")]
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Examine(int id, string? examinationNotes)
+    {
+        var appointment = await _context.Appointments
+            .Include(a => a.Veterinarian)
+            .FirstOrDefaultAsync(a => a.Id == id);
+
+        if (appointment == null) return NotFound();
+
+        if (!await CanManageAppointmentAsync(appointment)) return Forbid();
+
+        appointment.ExaminationNotes = examinationNotes;
+        appointment.Status = AppointmentStatus.Tamamlandi;
+        await _context.SaveChangesAsync();
+
+        TempData["Success"] = "Muayene notu kaydedildi ve randevu tamamlandı olarak işaretlendi.";
+        return RedirectToAction(nameof(Index));
+    }
+
     // Randevu İptal / Reddetme
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -188,6 +252,7 @@ public class AppointmentsController : Controller
     {
         var appointment = await _context.Appointments
             .Include(a => a.Pet)
+            .Include(a => a.Veterinarian)
             .FirstOrDefaultAsync(a => a.Id == id);
 
         if (appointment == null) return NotFound();
@@ -198,10 +263,22 @@ public class AppointmentsController : Controller
             return Forbid();
         }
 
+        if (User.IsInRole("Veteriner") && !User.IsInRole("Admin") && appointment.Veterinarian?.UserId != userId)
+        {
+            return Forbid();
+        }
+
         appointment.Status = AppointmentStatus.Reddedildi;
         await _context.SaveChangesAsync();
-        TempData["Success"] = "Randevu iptal edildi.";
+        TempData["Success"] = "Randevu iptal edildi / reddedildi.";
         return RedirectToAction(nameof(Index));
+    }
+
+    private async Task<bool> CanManageAppointmentAsync(Appointment appointment)
+    {
+        if (User.IsInRole("Admin")) return true;
+        var userId = _userManager.GetUserId(User);
+        return appointment.Veterinarian?.UserId == userId;
     }
 
     private async Task PopulateDropdownsAsync(string? userId)

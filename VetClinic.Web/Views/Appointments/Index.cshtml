@@ -1,13 +1,24 @@
 @using VetClinic.Web.Models
 @model IEnumerable<Appointment>
 @{
-    ViewData["Title"] = "Randevularım";
+    ViewData["Title"] = "Randevular";
+    var isStaff = User.IsInRole("Admin") || User.IsInRole("Veteriner");
+    AppointmentStatus? selectedStatus = ViewBag.SelectedStatus;
 }
 
 <div class="container mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2>@(User.IsInRole("Admin") || User.IsInRole("Veteriner") ? "Tüm Randevular" : "Randevularım")</h2>
+        <h2>@(isStaff ? "Randevu Yönetim Paneli" : "Randevularım")</h2>
         <a asp-action="Create" class="btn btn-success">+ Yeni Randevu Al</a>
+    </div>
+
+    <!-- Durum Filtreleme Sekmeleri -->
+    <div class="btn-group mb-3" role="group">
+        <a asp-action="Index" class="btn btn-sm @(selectedStatus == null ? "btn-dark" : "btn-outline-dark")">Tümü</a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Bekliyor" class="btn btn-sm @(selectedStatus == AppointmentStatus.Bekliyor ? "btn-warning" : "btn-outline-warning text-dark")">Bekleyenler</a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Onaylandi" class="btn btn-sm @(selectedStatus == AppointmentStatus.Onaylandi ? "btn-success" : "btn-outline-success")">Onaylananlar</a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Tamamlandi" class="btn btn-sm @(selectedStatus == AppointmentStatus.Tamamlandi ? "btn-primary" : "btn-outline-primary")">Tamamlananlar</a>
+        <a asp-action="Index" asp-route-status="@AppointmentStatus.Reddedildi" class="btn btn-sm @(selectedStatus == AppointmentStatus.Reddedildi ? "btn-danger" : "btn-outline-danger")">İptal / Red</a>
     </div>
 
     @if (TempData["Success"] != null)
@@ -21,7 +32,7 @@
 
     @if (!Model.Any())
     {
-        <div class="alert alert-info">Henüz kayıtlı bir randevu bulunmuyor. Sağ üstten yeni randevu oluşturabilirsiniz.</div>
+        <div class="alert alert-info">Bu kriterde kayıtlı bir randevu bulunmuyor.</div>
     }
     else
     {
@@ -32,15 +43,16 @@
                         <tr>
                             <th>Tarih & Saat</th>
                             <th>Evcil Hayvan</th>
-                            @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                            @if (isStaff)
                             {
                                 <th>Sahibi</th>
                             }
                             <th>Hizmet</th>
                             <th>Ücret</th>
                             <th>Veteriner Hekim</th>
+                            <th>Notlar</th>
                             <th>Durum</th>
-                            <th class="text-end">İşlem</th>
+                            <th class="text-end">İşlemler</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -56,19 +68,39 @@
                             <tr>
                                 <td class="fw-semibold">@item.AppointmentDate.ToString("dd.MM.yyyy HH:mm")</td>
                                 <td>@item.Pet?.Name <small class="text-muted">(@item.Pet?.Species)</small></td>
-                                @if (User.IsInRole("Admin") || User.IsInRole("Veteriner"))
+                                @if (isStaff)
                                 {
                                     <td>@item.Pet?.Owner?.FullName</td>
                                 }
                                 <td>@item.Service?.Name <small class="text-muted">(@item.DurationMinutes dk)</small></td>
                                 <td>@item.Price.ToString("C0")</td>
                                 <td>Dr. @item.Veterinarian?.User?.FullName</td>
+                                <td style="max-width: 220px;">
+                                    @if (!string.IsNullOrWhiteSpace(item.ExaminationNotes))
+                                    {
+                                        <small class="text-muted">@item.ExaminationNotes</small>
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">-</small>
+                                    }
+                                </td>
                                 <td><span class="badge @badgeClass">@statusText</span></td>
-                                <td class="text-end">
+                                <td class="text-end text-nowrap">
+                                    @if (isStaff && item.Status == AppointmentStatus.Bekliyor)
+                                    {
+                                        <form asp-action="Approve" asp-route-id="@item.Id" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                                        </form>
+                                    }
+                                    @if (isStaff && (item.Status == AppointmentStatus.Onaylandi || item.Status == AppointmentStatus.Bekliyor))
+                                    {
+                                        <a asp-action="Examine" asp-route-id="@item.Id" class="btn btn-sm btn-primary">Muayene / Tamamla</a>
+                                    }
                                     @if (item.Status == AppointmentStatus.Bekliyor || item.Status == AppointmentStatus.Onaylandi)
                                     {
-                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                        <form asp-action="Cancel" asp-route-id="@item.Id" method="post" class="d-inline" onsubmit="return confirm('Bu randevuyu iptal etmek / reddetmek istediğinize emin misiniz?');">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">@(isStaff ? "Reddet" : "İptal Et")</button>
                                         </form>
                                     }
                                 </td>

@@ -1,0 +1,28 @@
+@model VetClinic.Web.Models.Appointment
+@{
+    ViewData["Title"] = "Muayene ve Sonuç Notu";
+}
+
+<div class="container mt-4">
+    <h2>Muayene Tamamla ve Hekim Notu</h2>
+
+    <div class="card shadow-sm mt-3" style="max-width: 650px;">
+        <div class="card-header bg-light">
+            <strong>Hasta:</strong> @Model.Pet?.Name (@Model.Pet?.Species) &nbsp;|&nbsp;
+            <strong>Sahibi:</strong> @Model.Pet?.Owner?.FullName &nbsp;|&nbsp;
+            <strong>Hizmet:</strong> @Model.Service?.Name
+        </div>
+        <div class="card-body">
+            <form asp-action="Examine" asp-route-id="@Model.Id" method="post">
+                <div class="mb-3">
+                    <label for="examinationNotes" class="form-label fw-semibold">Muayene Bulguları, Tedavi ve Reçete Notları</label>
+                    <textarea id="examinationNotes" name="examinationNotes" class="form-control" rows="5"
+                              placeholder="Örn: Genel durumu iyi. İç-dış parazit uygulaması yapıldı, 10 gün sonra kontrol önerildi.">@Model.ExaminationNotes</textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Kaydet ve Randevuyu Tamamla</button>
+                <a asp-action="Index" class="btn btn-secondary">Vazgeç</a>
+            </form>
+        </div>
+    </div>
+</div>
