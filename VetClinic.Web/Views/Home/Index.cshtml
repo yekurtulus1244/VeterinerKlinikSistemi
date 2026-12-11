@@ -1,8 +1,237 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using VetClinic.Web.Models
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var clinic = ViewBag.Clinic as Clinic;
+    var services = ViewBag.Services as List<Service> ?? new List<Service>();
+    var veterinarians = ViewBag.Veterinarians as List<Veterinarian> ?? new List<Veterinarian>();
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- Hero Vitrin Alanı -->
+<div class="p-4 p-md-5 mb-4 rounded-4 text-white shadow-sm hero-banner">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <span class="badge bg-light text-success fw-semibold mb-2 px-3 py-2 rounded-pill">
+                <i class="bi bi-heart-pulse-fill me-1"></i> 7/24 Modern Veteriner Sağlık Hizmeti
+            </span>
+            <h1 class="display-5 fw-bold mb-3">
+                @(clinic?.Name ?? "PatiDost Veteriner Kliniği")
+            </h1>
+            <p class="lead mb-4 opacity-90">
+                Minik dostlarınızın sağlığı, aşı takvimi ve uzman hekim randevuları tek çatı altında güvenle yönetiliyor.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <a asp-controller="Appointments" asp-action="Create" class="btn btn-light text-success btn-lg fw-semibold px-4">
+                        <i class="bi bi-calendar-plus me-1"></i> Hemen Randevu Al
+                    </a>
+                    <a asp-controller="Pets" asp-action="Index" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-suit-heart me-1"></i> Evcil Hayvanlarım
+                    </a>
+                }
+                else
+                {
+                    <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-light text-success btn-lg fw-semibold px-4">
+                        <i class="bi bi-person-plus me-1"></i> Ücretsiz Kayıt Ol
+                    </a>
+                    <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-outline-light btn-lg px-4">
+                        <i class="bi bi-box-arrow-in-right me-1"></i> Giriş Yap
+                    </a>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <div class="bg-white bg-opacity-10 rounded-4 p-4 border border-white border-opacity-25">
+                <i class="bi bi-hospital display-1 mb-2 d-block"></i>
+                <p class="mb-1 fw-semibold"><i class="bi bi-clock me-1"></i> Çalışma Saatleri</p>
+                <p class="small mb-2">Pazartesi - Cumartesi: 09:00 - 18:00</p>
+                @if (!string.IsNullOrWhiteSpace(clinic?.Phone))
+                {
+                    <p class="mb-0 fw-bold"><i class="bi bi-telephone-fill me-1"></i> @clinic.Phone</p>
+                }
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- Giriş Yapmış Kullanıcıya Özel Hızlı Durum Kartları -->
+@if (User.Identity?.IsAuthenticated == true)
+{
+    <div class="row g-3 mb-5">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-card">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Kayıtlı Dostlar</p>
+                        <h3 class="fw-bold mb-0">@(ViewBag.PetCount ?? 0)</h3>
+                    </div>
+                    <div class="icon-box bg-success bg-opacity-10 text-success">
+                        <i class="bi bi-suit-heart-fill fs-3"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pt-0">
+                    <a asp-controller="Pets" asp-action="Index" class="text-success text-decoration-none small fw-semibold">
+                        Detaylara git <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-card">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Aktif Randevular</p>
+                        <h3 class="fw-bold mb-0">@(ViewBag.ActiveAppointmentCount ?? 0)</h3>
+                    </div>
+                    <div class="icon-box bg-primary bg-opacity-10 text-primary">
+                        <i class="bi bi-calendar-check-fill fs-3"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pt-0">
+                    <a asp-controller="Appointments" asp-action="Index" class="text-primary text-decoration-none small fw-semibold">
+                        Randevuları yönet <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm h-100 hover-card">
+                <div class="card-body d-flex align-items-center justify-content-between">
+                    <div>
+                        <p class="text-muted small text-uppercase fw-semibold mb-1">Yaklaşan Aşılar (30 Gün)</p>
+                        <h3 class="fw-bold mb-0">@(ViewBag.UpcomingVaccinationCount ?? 0)</h3>
+                    </div>
+                    <div class="icon-box bg-warning bg-opacity-10 text-warning">
+                        <i class="bi bi-shield-plus fs-3"></i>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-0 pt-0">
+                    <a asp-controller="Pets" asp-action="Index" class="text-warning text-decoration-none small fw-semibold">
+                        Aşı takvimini gör <i class="bi bi-arrow-right"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Klinik Hizmetleri Bölümü -->
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">Hizmetlerimiz & Ücretlendirme</h3>
+            <p class="text-muted mb-0">Dostlarınız için sunduğumuz profesyonel veterinerlik hizmetleri</p>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Services" asp-action="Index" class="btn btn-sm btn-outline-success">Hizmetleri Düzenle</a>
+        }
+    </div>
+
+    @if (!services.Any())
+    {
+        <div class="alert alert-light border">Henüz hizmet tanımlanmamış.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var service in services)
+            {
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100 hover-card">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="card-title fw-bold mb-0">@service.Name</h5>
+                                <span class="badge bg-success fs-6">@service.Price.ToString("C0")</span>
+                            </div>
+                            <p class="text-muted small mb-3">
+                                @(string.IsNullOrWhiteSpace(service.Description) ? "Uzman veteriner hekim kontrolünde profesyonel uygulama." : service.Description)
+                            </p>
+                            <div class="d-flex justify-content-between align-items-center text-muted small">
+                                <span><i class="bi bi-hourglass-split me-1"></i> Süre: @service.DurationMinutes dk</span>
+                                <a asp-controller="Appointments" asp-action="Create" class="text-success fw-semibold text-decoration-none">
+                                    Randevu Al →
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Uzman Veteriner Hekimlerimiz -->
+<div class="mb-4">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+        <div>
+            <h3 class="fw-bold mb-1">Uzman Veteriner Hekimlerimiz</h3>
+            <p class="text-muted mb-0">Alanında deneyimli hekim kadromuzla tanışın</p>
+        </div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-controller="Veterinarians" asp-action="Index" class="btn btn-sm btn-outline-success">Hekimleri Yönet</a>
+        }
+    </div>
+
+    @if (!veterinarians.Any())
+    {
+        <div class="alert alert-light border">Henüz veteriner hekim kaydı bulunmuyor.</div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var vet in veterinarians)
+            {
+                <div class="col-md-4">
+                    <div class="card border-0 shadow-sm h-100 hover-card">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center mb-3">
+                                <div class="vet-avatar me-3">
+                                    <i class="bi bi-person-badge fs-3 text-success"></i>
+                                </div>
+                                <div>
+                                    <h5 class="fw-bold mb-0">Dr. @vet.User?.FullName</h5>
+                                    <span class="badge bg-success bg-opacity-10 text-success">@vet.Specialty</span>
+                                </div>
+                            </div>
+                            <p class="text-muted small mb-3">
+                                @(string.IsNullOrWhiteSpace(vet.Bio) ? "Evcil dostlarınızın sağlığı ve koruyucu hekimlik alanlarında hizmet vermektedir." : vet.Bio)
+                            </p>
+                            @if (vet.VeterinarianServices.Any())
+                            {
+                                <div class="d-flex flex-wrap gap-1">
+                                    @foreach (var vs in vet.VeterinarianServices)
+                                    {
+                                        <span class="badge bg-light text-dark border">@vs.Service?.Name</span>
+                                    }
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+<!-- Alt İletişim Şeridi -->
+@if (clinic != null)
+{
+    <div class="card border-0 bg-light rounded-4 mt-5">
+        <div class="card-body p-4 d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h5 class="fw-bold mb-1"><i class="bi bi-geo-alt-fill text-success me-1"></i> @clinic.Name İletişim</h5>
+                <p class="text-muted mb-0 small">@clinic.Address</p>
+            </div>
+            @if (!string.IsNullOrWhiteSpace(clinic.Phone))
+            {
+                <div class="small fw-semibold">
+                    <i class="bi bi-telephone text-success me-1"></i> @clinic.Phone
+                </div>
+            }
+        </div>
+    </div>
+}

@@ -6,61 +6,82 @@
     <title>@ViewData["Title"] - PatiDost Veteriner Kliniği</title>
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/VetClinic.Web.styles.css" asp-append-version="true" />
 </head>
-<body>
+<body class="bg-body-tertiary d-flex flex-column min-vh-100">
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand fw-bold" asp-area="" asp-controller="Home" asp-action="Index">PatiDost Vet</a>
+        <nav class="navbar navbar-expand-lg navbar-dark bg-success shadow-sm mb-4">
+            <div class="container">
+                <a class="navbar-brand fw-bold d-flex align-items-center gap-2" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-heart-pulse-fill fs-4"></i>
+                    <span>PatiDost Vet</span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>
                 </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
+                <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
+                    <ul class="navbar-nav flex-grow-1 gap-1">
                         <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfa</a>
+                            <a class="nav-link text-white" asp-area="" asp-controller="Home" asp-action="Index">
+                                <i class="bi bi-house-door me-1"></i> Ana Sayfa
+                            </a>
                         </li>
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a>
+                                <a class="nav-link text-white" asp-area="" asp-controller="Pets" asp-action="Index">
+                                    <i class="bi bi-suit-heart me-1"></i> Evcil Hayvanlarım
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Appointments" asp-action="Index">Randevularım</a>
+                                <a class="nav-link text-white" asp-area="" asp-controller="Appointments" asp-action="Index">
+                                    <i class="bi bi-calendar-check me-1"></i> Randevularım
+                                </a>
                             </li>
                         }
                         @if (User.IsInRole("Admin"))
                         {
                             <li class="nav-item">
-                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Clinics" asp-action="Index">Klinik</a>
+                                <a class="nav-link text-white" asp-area="" asp-controller="Clinics" asp-action="Index">
+                                    <i class="bi bi-hospital me-1"></i> Klinik
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Services" asp-action="Index">Hizmetler</a>
+                                <a class="nav-link text-white" asp-area="" asp-controller="Services" asp-action="Index">
+                                    <i class="bi bi-clipboard2-pulse me-1"></i> Hizmetler
+                                </a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link text-dark fw-semibold" asp-area="" asp-controller="Veterinarians" asp-action="Index">Veteriner Hekimler</a>
+                                <a class="nav-link text-white" asp-area="" asp-controller="Veterinarians" asp-action="Index">
+                                    <i class="bi bi-person-badge me-1"></i> Veteriner Hekimler
+                                </a>
                             </li>
                         }
                     </ul>
-                    <partial name="_LoginPartial" />
+                    <div class="navbar-nav">
+                        <partial name="_LoginPartial" />
+                    </div>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-3">
+
+    <div class="container flex-grow-1">
+        <main role="main" class="pb-4">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - PatiDost Veteriner Kliniği
+    <footer class="border-top bg-white text-muted py-3 mt-auto">
+        <div class="container d-flex justify-content-between align-items-center small">
+            <span>&copy; 2026 - PatiDost Veteriner Kliniği | Tüm Hakları Saklıdır</span>
+            <span>Sakarya Üniversitesi Web Programlama Projesi</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
