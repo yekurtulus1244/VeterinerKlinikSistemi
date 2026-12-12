@@ -1,0 +1,101 @@
+@{
+    ViewData["Title"] = "AI Sağlık & Bakım Asistanı";
+}
+
+<div class="container mt-4">
+    <div class="p-4 rounded-4 text-white mb-4 shadow-sm hero-banner">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-white bg-opacity-15 rounded-3 p-3">
+                <i class="bi bi-robot fs-1"></i>
+            </div>
+            <div>
+                <h2 class="fw-bold mb-1">PatiDost AI Sağlık & Bakım Asistanı</h2>
+                <p class="mb-0 opacity-90">Evcil dostunuzun belirtilerini veya bakım hedeflerini yazın; yapay zeka ön değerlendirme, aciliyet analizi ve randevu önerisi hazırlasın.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white fw-bold py-3">
+                    <i class="bi bi-clipboard2-pulse text-success me-1"></i> Belirti & Bakım Analiz Formu
+                </div>
+                <div class="card-body">
+                    @if (ViewBag.Error != null)
+                    {
+                        <div class="alert alert-danger">@ViewBag.Error</div>
+                    }
+
+                    <form asp-action="Analyze" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Kayıtlı Evcil Hayvanınız (İsteğe Bağlı)</label>
+                            <select name="petId" asp-items="ViewBag.Pets" class="form-select">
+                                <option value="">-- Kayıtlı hayvan seçin veya aşağıya tür yazın --</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Hayvan Türü / Irkı (Kayıtlı değilse)</label>
+                            <input type="text" name="customSpecies" value="@ViewBag.CustomSpecies" class="form-control" placeholder="Örn: Kedi (Tekir), Köpek (Golden), Muhabbet Kuşu" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Gözlemlenen Belirtiler / Şikayetler</label>
+                            <textarea name="symptoms" class="form-control" rows="3" placeholder="Örn: Dünden beri iştahsız, halsiz ve sık sık kaşınıyor.">@ViewBag.Symptoms</textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Bakım / Beslenme Hedefi (İsteğe Bağlı)</label>
+                            <input type="text" name="goal" value="@ViewBag.Goal" class="form-control" placeholder="Örn: Kilo kontrolü, tüy dökülmesini azaltma, yavru bakımı" />
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 fw-semibold py-2">
+                            <i class="bi bi-stars me-1"></i> Yapay Zeka ile Analiz Et
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7">
+            @if (ViewBag.AiResponse != null)
+            {
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-3">
+                        <span class="fw-bold"><i class="bi bi-check-circle-fill me-1"></i> AI Değerlendirme Raporu</span>
+                        <span class="badge bg-light text-success">@ViewBag.SourceLabel</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="p-3 bg-light rounded-3 border" style="white-space: pre-line; line-height: 1.65;">@ViewBag.AiResponse</div>
+
+                        <div class="mt-4 d-flex flex-wrap gap-2 justify-content-between align-items-center">
+                            <span class="text-muted small">Hekim muayenesi planlamak ister misiniz?</span>
+                            <a asp-controller="Appointments" asp-action="Create" class="btn btn-success">
+                                <i class="bi bi-calendar-plus me-1"></i> Hemen Randevu Al
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="card border-0 shadow-sm h-100 bg-white">
+                    <div class="card-body d-flex flex-column justify-content-center align-items-center text-center p-5 text-muted">
+                        <i class="bi bi-chat-square-heart display-3 text-success opacity-50 mb-3"></i>
+                        <h5 class="fw-bold text-dark">Analiz Sonucu Burada Görünecek</h5>
+                        <p class="small mb-3" style="max-width: 420px;">
+                            Sol taraftaki formdan dostunuzu seçip şikayetini veya bakım hedefini yazarak saniyeler içinde yapay zeka destekli ön rapor alabilirsiniz.
+                        </p>
+                        <div class="d-flex flex-wrap justify-content-center gap-2 small">
+                            <span class="badge bg-light text-dark border">Belirti Triyajı</span>
+                            <span class="badge bg-light text-dark border">Aciliyet Skoru</span>
+                            <span class="badge bg-light text-dark border">Beslenme & Bakım</span>
+                            <span class="badge bg-light text-dark border">REST API Entegreli</span>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
