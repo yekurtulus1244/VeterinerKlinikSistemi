@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Web.Data;
 using VetClinic.Web.Models;
+using VetClinic.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -29,6 +30,13 @@ builder.Services.AddDefaultIdentity<ApplicationUser>(options =>
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddHttpClient();
+builder.Services.AddHttpContextAccessor();
+
+// Ortak İş Kuralları Servisi & MCP Sunucusu
+builder.Services.AddScoped<IVetClinicService, VetClinicService>();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithToolsFromAssembly();
 
 var app = builder.Build();
 
@@ -71,6 +79,9 @@ app.Use(async (context, next) =>
 
 app.MapStaticAssets();
 app.MapControllers();
+
+// MCP Sunucu Ucu (Yetkilendirme Korumalı)
+app.MapMcp("/mcp");
 
 app.MapControllerRoute(
     name: "default",
